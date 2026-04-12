@@ -1,0 +1,7 @@
+[build]
+builder = "nixpacks"
+
+# Railway will detect the monorepo and deploy each service separately
+# Add two services in Railway dashboard:
+#   1. backend  → Root Directory: backend
+#   2. frontend → Root Directory: frontend

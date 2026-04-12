@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --brand: #6d28d9;
+  --brand-light: #f5f3ff;
+}
+
+* { box-sizing: border-box; }
+html { font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+body { background: #f8f7ff; color: #1a1a1a; min-height: 100vh; }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ddd6fe; border-radius: 3px; }
+
+.score-great { background: #dcfce7; color: #166534; }
+.score-good  { background: #fef3c7; color: #92400e; }
+.score-low   { background: #fee2e2; color: #991b1b; }
+
+.mode-couple { background: #fce7f3; color: #9d174d; }
+.mode-family { background: #d1fae5; color: #065f46; }
+.mode-single { background: #ede9fe; color: #5b21b6; }
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  background: #e4e4e4;
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 2px 8px rgba(109,40,217,0.35);
+  cursor: pointer;
+  transition: transform .15s;
+}
+input[type='range']::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  from { background-position: -200% center; }
+  to   { background-position:  200% center; }
+}
+
+.fade-up { animation: fadeUp .4s ease forwards; }
+.skeleton {
+  background: linear-gradient(90deg, #f0eeff 25%, #e8e4ff 50%, #f0eeff 75%);
+  background-size: 200% auto;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 8px;
+}
+
+.page-wrap { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+.card-lift { transition: transform .2s ease, box-shadow .2s ease; }
+.card-lift:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.1); }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }

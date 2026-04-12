@@ -1,0 +1,252 @@
+// OutScore Database Schema
+// Railway injects DATABASE_URL automatically from the Postgres plugin
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Railway uses connection pooling - directUrl needed for migrations
+  directUrl = env("DATABASE_URL")
+}
+
+enum UserMode {
+  COUPLE
+  FAMILY
+  SINGLE
+}
+
+enum PlaceType {
+  RESTAURANT
+  ACTIVITY
+}
+
+enum CoupleStatus {
+  PENDING
+  ACTIVE
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  username     String    @unique
+  passwordHash String?
+  avatarUrl    String?
+  bio          String?
+  city         String?
+  mode         UserMode  @default(COUPLE)
+  streak       Int       @default(0)
+  lastRatedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  reviews      Review[]
+  likes        Like[]
+  comments     Comment[]
+  saves        SavedPlace[]
+  badges       UserBadge[]
+  preferences  UserPreference?
+  coupleAsUser1 Couple?  @relation("CoupleUser1")
+  coupleAsUser2 Couple?  @relation("CoupleUser2")
+
+  @@index([email])
+  @@index([username])
+}
+
+model Couple {
+  id        String       @id @default(uuid())
+  user1Id   String       @unique
+  user2Id   String       @unique
+  status    CoupleStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+
+  user1 User @relation("CoupleUser1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2 User @relation("CoupleUser2", fields: [user2Id], references: [id], onDelete: Cascade)
+}
+
+model Place {
+  id            String    @id @default(uuid())
+  googlePlaceId String?   @unique
+  type          PlaceType
+  name          String
+  address       String?
+  city          String
+  latitude      Float?
+  longitude     Float?
+  category      String?
+  priceLevel    Int?
+  photoUrl      String?
+  tags          String[]
+  website       String?
+  phone         String?
+
+  avgOverall      Float @default(0)
+  avgFood         Float @default(0)
+  avgDrinks       Float @default(0)
+  avgAtmosphere   Float @default(0)
+  avgService      Float @default(0)
+  avgValue        Float @default(0)
+  avgFun          Float @default(0)
+  avgCostValue    Float @default(0)
+  avgAccessibility Float @default(0)
+  avgCrowd        Float @default(0)
+  avgFamily       Float @default(0)
+  reviewCount     Int   @default(0)
+  saveCount       Int   @default(0)
+
+  reviews  Review[]
+  saves    SavedPlace[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([city])
+  @@index([type])
+  @@index([avgOverall])
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  userId     String
+  placeId    String
+  userMode   UserMode
+
+  food          Int?
+  drinks        Int?
+  atmosphere    Int?
+  service       Int?
+  value         Int?
+  fun           Int?
+  costValue     Int?
+  accessibility Int?
+  crowd         Int?
+  family        Int?
+
+  avgScore   Float
+  reviewText String?
+  visitDate  DateTime?
+  isPublic   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  place    Place     @relation(fields: [placeId], references: [id])
+  photos   Photo[]
+  likes    Like[]
+  comments Comment[]
+
+  @@index([userId])
+  @@index([placeId])
+  @@index([createdAt])
+}
+
+model Photo {
+  id        String   @id @default(uuid())
+  reviewId  String
+  url       String
+  publicId  String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([reviewId])
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  userId    String
+  reviewId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reviewId])
+  @@index([reviewId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  userId    String
+  reviewId  String
+  text      String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([reviewId])
+}
+
+model SavedPlace {
+  id        String   @id @default(uuid())
+  userId    String
+  placeId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  place Place @relation(fields: [placeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, placeId])
+  @@index([userId])
+}
+
+model UserPreference {
+  id     String @id @default(uuid())
+  userId String @unique
+
+  prefAtmosphere     Float @default(0.5)
+  prefFood           Float @default(0.5)
+  prefDrinks         Float @default(0.5)
+  prefService        Float @default(0.5)
+  prefValue          Float @default(0.5)
+  prefFun            Float @default(0.5)
+  prefQuiet          Float @default(0.5)
+  prefFamilyFriendly Float @default(0.5)
+  prefBudget         Float @default(0.5)
+  prefOutdoor        Float @default(0.5)
+  topTags            String[] @default([])
+  updatedAt          DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Badge {
+  id          String @id @default(uuid())
+  slug        String @unique
+  name        String
+  description String
+  emoji       String @default("🏅")
+  requirement String
+
+  users UserBadge[]
+}
+
+model UserBadge {
+  id       String   @id @default(uuid())
+  userId   String
+  badgeId  String
+  earnedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id])
+
+  @@unique([userId, badgeId])
+  @@index([userId])
+}
+
+model Plan {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  mood      String
+  budget    String
+  duration  String
+  stops     Json
+  isPublic  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
